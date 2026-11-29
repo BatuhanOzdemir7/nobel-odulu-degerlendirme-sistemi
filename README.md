@@ -1,22 +1,15 @@
+
 # Nobel Ödülü Değerlendirme Sistemi
 
-**Veri Tabanı Yönetim Sistemleri dersi projesi**
+**Veri Tabanı Yönetim Sistemleri Dersi Projesi**
 
-Bu proje, bir Nobel Ödülü adaylığının kuruluş tarafından önerilmesinden uzmanların oylarıyla komite kararının kesinleşmesine kadar olan süreci modelleyen bir eğitim uygulamasıdır. PostgreSQL şeması, rol bazlı portallar ve canlı ER diyagramı aynı akış üzerinde ilişkisel modelleme, veri bütünlüğü ve işlem yönetimini gösterir.
+Bu proje, bir Nobel Ödülü adaylığının kuruluş tarafından önerilmesinden uzmanların oylarıyla komite kararının kesinleşmesine kadar olan süreci modelleyen bir uygulamadır. PostgreSQL şeması, rol bazlı portallar ve canlı ER diyagramı aynı akış üzerinde ilişkisel modelleme, veri bütünlüğü ve işlem yönetimini gösterir.
 
-Veritabanı PostgreSQL 16 üzerinde geliştirildi. Spring Boot 3.5 ve Angular 21 uygulaması IntelliJ IDEA üzerinden geliştirildi. Flyway şemayı ve başlangıç kayıtlarını kurar.
+Veritabanı PostgreSQL 16 üzerinde geliştirilmiştir. Uygulama katmanı Spring Boot 3.5 ve Angular 21 kullanılarak geliştirilmiş olup şema ve başlangıç kayıtları Flyway ile yönetilmektedir.
 
-## Öğretim elemanı için teslim
+## Yalnızca Veritabanını Açma
 
-| Dosya | İçerik |
-| --- | --- |
-| [nobel-postgresql.sql](docs/teslim/nobel-postgresql.sql) | Boş bir PostgreSQL veritabanına yüklenebilen ders şeması, ilişkiler, tetikleyiciler ve örnek kayıtlar |
-| [nobel-access.accdb](docs/teslim/nobel-access.accdb) | Microsoft Access'te doğrudan açılabilen, aynı 10 tablonun örnek kayıtları ve ilişkileri |
-| [ER diyagramı](docs/NOBELfinal.drawio.png) | Adaylık, ödül, kategori, komite ve uzman ilişkilerinin kavramsal gösterimi |
-
-### Yalnızca veritabanını açma
-
-Docker çalışırken proje kökünde bir PostgreSQL servisi başlatın ve teslim dosyasını yükleyin. `nobel-vtys-db` projesi ilk kullanımında yeni bir veritabanı birimi oluşturur. SQL dosyası boş şemaya bir kez yüklenir.
+Docker çalışırken proje kökünde bir PostgreSQL servisi başlatın ve veritabanı SQL dosyasını yükleyin. `nobel-vtys-db` projesi ilk kullanımında yeni bir veritabanı birimi oluşturur ve SQL dosyası boş şemaya bir kez yüklenir.
 
 ```bash
 docker compose -p nobel-vtys-db up -d --wait postgres
@@ -25,7 +18,7 @@ docker compose -p nobel-vtys-db exec -T postgres psql -U nobel_username -d nobel
 docker compose -p nobel-vtys-db port postgres 5432
 ```
 
-| PostgreSQL bağlantısı | Değer |
+| PostgreSQL Bağlantısı | Değer |
 | --- | --- |
 | Host | `127.0.0.1` |
 | Port | Son komutun çıktısındaki port numarası |
@@ -34,17 +27,30 @@ docker compose -p nobel-vtys-db port postgres 5432
 | Yerel demo şifresi | `nobel_password` |
 | Şema | `public` |
 
-IntelliJ IDEA'da **Database → + → Data Source → PostgreSQL** yolunu açın ve bu bilgileri girin. Gerekirse JDBC sürücüsünü indirin, ardından **Test Connection** ile bağlantıyı doğrulayın. `public` şemasında tablolara çift tıklayabilir veya **Diagrams → Show Diagram** ile ilişkileri açabilirsiniz. Ayrıntılar ve örnek sorgular [veritabanı erişim rehberinde](docs/veritabani-erisim-rehberi.md).
+IntelliJ IDEA'da **Database → + → Data Source → PostgreSQL** yolunu açın ve yukarıdaki bağlantı bilgilerini girin. Gerekirse JDBC sürücüsünü indirin, ardından **Test Connection** ile bağlantıyı doğrulayın. `public` şemasında tablolara çift tıklayabilir veya **Diagrams → Show Diagram** seçeneğiyle tablo ilişkilerini görüntüleyebilirsiniz.
 
-Grafik istemci kurmadan SQL konsolunu açmak için `docker compose -p nobel-vtys-db exec postgres psql -U nobel_username -d nobel_db` komutunu kullanın. Docker dışında mevcut bir PostgreSQL kurulumunda ise aynı dosyayı boş bir veritabanına `psql -U nobel_username -d nobel_db -v ON_ERROR_STOP=1 -1 -f docs/teslim/nobel-postgresql.sql` ile yükleyebilirsiniz.
+Grafik istemci kurmadan SQL konsolunu açmak için aşağıdaki komutu kullanabilirsiniz:
 
-### Tüm uygulamayı açma
+```bash
+docker compose -p nobel-vtys-db exec postgres psql -U nobel_username -d nobel_db
 
-Docker Desktop veya Docker Engine ve Docker Compose açıkken teslim edilen proje klasöründe çalıştırın.
+```
+
+Docker dışında mevcut bir PostgreSQL kurulumunda ise aynı dosyayı boş bir veritabanına şu komutla yükleyebilirsiniz:
+
+```bash
+psql -U nobel_username -d nobel_db -v ON_ERROR_STOP=1 -1 -f docs/teslim/nobel-postgresql.sql
+
+```
+
+## Tüm Uygulamayı Açma
+
+Docker Desktop veya Docker Engine ve Docker Compose açıkken proje kök klasöründe aşağıdaki komutları çalıştırın:
 
 ```bash
 docker compose -p nobel-vtys-sunum up -d --build --wait
 docker compose -p nobel-vtys-sunum ps
+
 ```
 
 | Sayfa | Adres |
@@ -53,17 +59,11 @@ docker compose -p nobel-vtys-sunum ps
 | Canlı ER diyagramı ve karakter sahnesi | [localhost:4200/live-stage](http://localhost:4200/live-stage) |
 | Dinamik senaryolar | [localhost:4200/dinamik-senaryolar](http://localhost:4200/dinamik-senaryolar) |
 
-İlk kurulumda imajlar indirilir ve uygulama derlenir. Java, Maven ve Node.js konteynerlerde yer alır. Flyway uygulamanın ayrı veritabanına şemayı, örnek kayıtları ve portalların ihtiyaç duyduğu tabloları yükler. Giriş sayfasındaki demo profilini seçerek ilgili portalı açabilirsiniz. Demo girişi için siteyi `localhost` ile açın.
+İlk kurulumda gerekli imajlar indirilir ve uygulama derlenir. Java, Maven ve Node.js konteynerler içerisinde yer alır. Flyway, uygulamanın veritabanına şemayı, örnek kayıtları ve portalların ihtiyaç duyduğu tabloları otomatik olarak yükler. Giriş sayfasındaki demo profillerinden birini seçerek ilgili rol portalını doğrudan açabilirsiniz (demo girişi için arayüzü `localhost` üzerinden açın).
 
-Uygulamanın veritabanına IntelliJ ile bağlanmak için portu `docker compose -p nobel-vtys-sunum port postgres 5432` ile alın ve yukarıdaki bağlantı bilgilerini kullanın. Servisleri `docker compose -p nobel-vtys-sunum stop` ile durdurabilirsiniz. Veriler yeniden başlatmada korunur.
+Uygulamanın veritabanına IntelliJ IDEA üzerinden bağlanmak için portu `docker compose -p nobel-vtys-sunum port postgres 5432` komutuyla öğrenip yukarıdaki bağlantı bilgilerini kullanabilirsiniz. Servisleri `docker compose -p nobel-vtys-sunum stop` komutuyla durdurabilirsiniz; veriler yeniden başlatmalarda korunur.
 
-### Microsoft Access'te açma
-
-[nobel-access.accdb](docs/teslim/nobel-access.accdb) dosyasını Microsoft Access'te açın. Sol bölmedeki **Tablolar** listesinden kayıtları, **Veritabanı Araçları → İlişkiler → Tüm İlişkiler** bölümünden birincil ve yabancı anahtar bağlantılarını inceleyebilirsiniz. Dosya yerel bir örnek veri kopyasıdır ve kendi başına açılır. PostgreSQL'e özgü tetikleyiciler, üretilen sütun hesabı ve uygulamanın işlem kuralları PostgreSQL kurulumunda gösterilir. [Microsoft Access İlişkiler penceresi](https://support.microsoft.com/en-us/access/what-is-the-relationships-window)
-
-![Komite oylamasının ardından adayın kabul edilmesini gösteren karakter sahnesi](docs/faz-3b-gorseller/03-karar-kabul.png)
-
-## Neler yapılabilir?
+## Neler Yapılabilir?
 
 | Rol | İşlemler |
 | --- | --- |
@@ -72,95 +72,97 @@ Uygulamanın veritabanına IntelliJ ile bağlanmak için portu `docker compose -
 | **Uzman** | Üyesi olduğu komitede, komitenin kategorisindeki adaylar için ölçüt seçip oy verir. Komitedeki oyları ve kararı görür. |
 | **Aday** | Kendi adaylıklarını, değerlendirme aşamalarını ve gizlilik ayarının izin verdiği sonuçları görür. |
 
-- **Canlı Sahne** uygulama işlemlerini Server-Sent Events (SSE) üzerinden izler. İlgili ER düğümleri vurgulanır, işlem özeti görünür ve varsa karakter animasyonu oynar.
-- **Dinamik Senaryolar** fizik, tıp ve kimya için örnek adaylıklar oynatır. Örneğin CERN bir adayı gösterir, üç uzman sırayla oy verir ve komite sonucu açıklanır. Her çalıştırmada oylar yeniden üretilir. Örnek akışlar veritabanına kayıt yazmadan tarayıcıda çalışır.
+* **Canlı Sahne:** Uygulama üzerindeki veritabanı işlemlerini Server-Sent Events (SSE) üzerinden gerçek zamanlı izler. İlgili ER düğümleri vurgulanır, işlem özeti gösterilir ve karakter animasyonu oynatılır.
+* **Dinamik Senaryolar:** Fizik, tıp ve kimya kategorileri için örnek adaylık süreçlerini canlandırır. Örneğin CERN bir adayı gösterir, üç uzman sırayla oy verir ve komite sonucu açıklanır. Her çalıştırmada oylar yeniden üretilir; bu senaryolar veritabanına kalıcı kayıt yazmadan tarayıcı üzerinde çalışır.
 
-## ER modeli, tablolar ve örnek kayıtlar
+## ER Modeli, Tablolar ve Örnek Kayıtlar
 
-![Ödül, kategori, kuruluş, aday, komite ve uzman varlıklarının ilişkilerini gösteren ER diyagramı](docs/NOBELfinal.drawio.png)
-
-| Tablo | Görevi ve ilk kurulumdaki örnek kayıtlar | Satır |
-| --- | --- | ---: |
+| Tablo | Görevi ve İlk Kurulumdaki Örnek Kayıtlar | Satır |
+| --- | --- | --- |
 | `kategori` | Fizik, Kimya, Tıp, Edebiyat, Barış ve Ekonomi Bilimleri | 6 |
-| `odul` | Kategoriye bağlı ödüller. Örnek olarak Nobel Fizik Ödülü. | 9 |
-| `kurulus` | Aday gösteren kurumlar. CERN, Kuzey Sağlık Enstitüsü ve Uluslararası Kimya Akademisi dâhil. | 6 |
-| `aday` | Adayın adı, doğum tarihi, uyruğu ve çalışma alanı. Selin Arslan, Ece Aydın ve Arda Yalçın dâhil. | 7 |
+| `odul` | Kategoriye bağlı ödüller (ör. Nobel Fizik Ödülü) | 9 |
+| `kurulus` | Aday gösteren kurumlar (CERN, Kuzey Sağlık Enstitüsü ve Uluslararası Kimya Akademisi dâhil) | 6 |
+| `aday` | Adayın adı, doğum tarihi, uyruğu ve çalışma alanı (Selin Arslan, Ece Aydın ve Arda Yalçın dâhil) | 7 |
 | `degerlendirme_komitesi` | Fizik, Tıp, Barış ve Kimya kategorilerinin komiteleri | 4 |
-| `uzman` | Uzman profilleri. Prof. Leyla Aksoy, Prof. Jonas Berg ve Prof. Nil Aksoy dâhil. | 12 |
-| `komite_uyesi` | Komite ve uzman arasındaki üyelik. Örnek kurulumda her komitenin üç üyesi var. | 12 |
-| `aday_gosterme` | Kuruluş, aday ve ödülü adaylık tarihi ve saatiyle ilişkilendirir. | 6 |
+| `uzman` | Uzman profilleri (Prof. Leyla Aksoy, Prof. Jonas Berg ve Prof. Nil Aksoy dâhil) | 12 |
+| `komite_uyesi` | Komite ve uzman arasındaki üyelik ilişkisi (örnek kurulumda her komitenin üç üyesi bulunur) | 12 |
+| `aday_gosterme` | Kuruluş, aday ve ödülü adaylık tarihi ve saatiyle ilişkilendirir | 6 |
 | `uzman_oyu` | Komite üyesinin adaya verdiği oy, ölçüt ve oy zamanı | 9 |
 | `degerlendirme` | Üç ön değerlendirme ve üç kesinleşmiş komite kararı | 6 |
 
-PostgreSQL teslim dosyası ve Access kopyası bu 10 ders tablosunu içerir. Tam uygulama ayrıca `kullanici`, `sistem_ayari` ve `flyway_schema_history` tablolarını kullanır.
+Temel veritabanı şeması bu 10 ana tablodan oluşur. Tam uygulama ayrıca kimlik doğrulama, sistem yapılandırması ve şema sürüm takibi için `kullanici`, `sistem_ayari` ve `flyway_schema_history` tablolarını kullanır.
 
-| Kategori | Kuruluş | Aday | PostgreSQL ve Access'teki örnek karar |
+| Kategori | Kuruluş | Aday | Örnek Karar |
 | --- | --- | --- | --- |
 | Fizik | CERN | Selin Arslan | `KABUL` · 2 kabul, 1 ret |
 | Tıp | Kuzey Sağlık Enstitüsü | Ece Aydın | `RED` · 1 kabul, 2 ret |
 | Kimya | Uluslararası Kimya Akademisi | Arda Yalçın | `KABUL` · 3 kabul |
 
-Bu kayıtlar ders sunumu için hazırlanmıştır. **Dinamik Senaryolar** sekmesi aynı örnekleri tarayıcıda oynatır ve her oynatmada yeni oylar üretir. Uygulama portallarından yapılan işlemler PostgreSQL'e kaydedilir. Ödülün kabul edilmesi `degerlendirme.sonuc` alanında gösterilir.
+Bu kayıtlar başlangıç verisi olarak hazırdır. **Dinamik Senaryolar** sekmesi aynı örnekleri tarayıcıda oynatır ve her oynatmada yeni oylar üretir. Uygulama portallarından yapılan işlemler doğrudan PostgreSQL'e kaydedilir ve ödül kararları `degerlendirme.sonuc` alanında tutulur.
 
-- `aday_gosterme`, kuruluşu, adayı ve ödülü aynı adaylık kaydında ilişkilendirir. `komite_uyesi`, komitelerle uzmanlar arasındaki çoktan çoğa ilişkiyi kurar.
-- PostgreSQL’in ertelenebilir kısıt tetikleyicileri, işlem tamamlanırken komitede **en az üç uzman** bulunmasını denetler.
-- `uzman_oyu` tablosundaki yabancı anahtar, uzmanın ilgili komitenin üyesi olmasını sağlar. Benzersizlik kısıtı aynı uzmanın aynı komitede aynı adaya ikinci kez oy vermesini engeller.
-- Komitenin tüm üyeleri oy verdiğinde karar otomatik kesinleşir. Varsayılan olarak en az üç oy varsa karar elle de kesinleştirilebilir. `degerlendirme` tablosundaki `kesinlesmis` alanı, ön değerlendirmeleri nihai kararlardan ayırır.
-- Flyway `V1`–`V7` geçişleriyle şemayı ve başlangıç verilerini yönetir. `V7` sunum kayıtlarını ekler. Hibernate, Java varlıklarının şemayla uyumunu başlangıçta doğrular.
+* `aday_gosterme` tablosu kuruluş, aday ve ödülü tek bir adaylık kaydında birleştirir; `komite_uyesi` tablosu ise komitelerle uzmanlar arasındaki çoka-çok ilişkiyi kurar.
+* PostgreSQL'in ertelenebilir kısıt tetikleyicileri (*deferrable constraint triggers*), işlem tamamlanırken her komitede **en az üç uzman** bulunmasını denetler.
+* `uzman_oyu` tablosundaki yabancı anahtar kısıtı, oy veren uzmanın ilgili komitenin üyesi olmasını zorunlu kılar. Benzersizlik kısıtı ise aynı uzmanın aynı komitede aynı adaya ikinci kez oy vermesini engeller.
+* Komitenin tüm üyeleri oy verdiğinde karar otomatik olarak kesinleşir; ayrıca en az üç oy varsa karar elle de kesinleştirilebilir. `degerlendirme` tablosundaki `kesinlesmis` alanı ön değerlendirmeleri nihai kararlardan ayırır.
+* Flyway `V1`–`V7` geçişleriyle şema ve başlangıç verileri yönetilir (`V7` örnek sunum kayıtlarını ekler). Hibernate, başlangıçta Java varlıklarının veritabanı şemasıyla uyumunu doğrular.
 
-Güncel tablo ve kısıt tanımları [Flyway geçişlerinde](backend/src/main/resources/db/migration) yer alır. [IntelliJ veritabanı görünümü](docs/IntellijDatabase.png) de depoya eklenmiştir.
+## Canlı Demo Akışı
 
-## Yerel geliştirme
+1. **Canlı Sahne** (`/live-stage`) sayfasını bir tarayıcı sekmesinde açık bırakın.
+2. Başka bir sekmede **CERN** demo profiliyle giriş yapıp Nobel Fizik Ödülü için yeni bir aday gösterin. Canlı sahnede adaylık olayını ve ER diyagramı vurgusunu izleyin.
+3. **Prof. Leyla Aksoy**, **Prof. Murat Erdem** ve **Dr. Elif Arslan** profilleriyle sırayla giriş yapıp aynı adaya bir ölçüt seçerek oy verin. Her oy ER diyagramını tetikler ve üçüncü oyla birlikte nihai karar otomatik olarak oluşur.
+4. İlgili adayın profiliyle giriş yapıp adaylık durumunu ve değerlendirme sonucunu kontrol edin. Akışı hazır verilerle incelemek için **Dinamik Senaryolar** sekmesinden bir senaryo seçebilirsiniz.
 
-`4200` doluysa `NOBEL_APP_PORT` değişkenini boş bir porta ayarlayın. Örneğin PowerShell’de aşağıdaki komutlarla [localhost:14200](http://localhost:14200) üzerinden açabilirsiniz.
+## Yerel Geliştirme
+
+`4200` portu kullanımdaysa `NOBEL_APP_PORT` ortam değişkenini boş bir porta ayarlayabilirsiniz. Örneğin PowerShell'de aşağıdaki komutlarla uygulamayı [localhost:14200](http://localhost:14200) üzerinden başlatabilirsiniz:
 
 ```powershell
 $env:NOBEL_APP_PORT = '14200'
 docker compose -p nobel-vtys-sunum up -d --build --wait
+
 ```
 
-Hazır imajları [Container images iş akışı](.github/workflows/container-images.yml) GitHub Container Registry’ye yayımlar. Teslim sürümünün imajları yayımlandığında `docker compose -p nobel-vtys-sunum up -d --wait` derleme olmadan başlayabilir. Başlangıç kayıtlarını `docker compose -p nobel-vtys-sunum logs -f backend` ile takip edebilirsiniz.
+Hazır imajlar GitHub Container Registry üzerinde yayımlandığında `docker compose -p nobel-vtys-sunum up -d --wait` komutuyla yerel derleme yapmadan başlatabilirsiniz. Başlangıç kayıtlarını takip etmek için `docker compose -p nobel-vtys-sunum logs -f backend` komutunu kullanabilirsiniz.
 
-Önceden `nobel_user` ile açılmış bir Docker veritabanını aynı proje adıyla kullanmak için `NOBEL_DB_USERNAME=nobel_user` ayarını verin. Sunum projesi yeni bir birimde varsayılan `nobel_username` hesabıyla kurulur.
+Önceden `nobel_user` kullanıcısıyla oluşturulmuş bir Docker veritabanını aynı proje adıyla kullanmak için `NOBEL_DB_USERNAME=nobel_user` ayarını verebilirsiniz. Sunum projesi yeni bir birimde varsayılan `nobel_username` hesabıyla kurulur.
 
-### Java ve Angular’ı yerelde geliştirme
+### Java ve Angular’ı Yerelde Geliştirme
 
-Bu yöntem Java 21, Maven 3.9.x, Node.js 24 ve npm ile çalışır. Proje kökünde `docker compose up -d postgres` çalıştırın. `docker compose port postgres 5432` çıktısındaki portu kullanarak API terminalinde `DB_URL` değişkenini ayarlayın. Örneğin port `55443` ise PowerShell’de `$env:DB_URL = 'jdbc:postgresql://127.0.0.1:55443/nobel_db'` çalıştırın.
+Bu yöntem Java 21, Maven 3.9.x, Node.js 24 ve npm gerektirir. Proje kökünde `docker compose up -d postgres` komutunu çalıştırın ve `docker compose port postgres 5432` çıktısındaki portu kullanarak API terminalinde `DB_URL` değişkenini tanımlayın (örneğin port `55443` ise PowerShell'de `$env:DB_URL = 'jdbc:postgresql://127.0.0.1:55443/nobel_db'`).
 
 ```bash
 cd backend
 mvn spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --nobel.security.local-demo-login=true"
+
 ```
 
-Proje kökünden ayrı bir terminal açın.
+Proje kökünden ayrı bir terminal açarak önyüzü başlatın:
 
 ```bash
 cd frontend
 npm ci
 npm start
+
 ```
 
-Bu kurulumda arayüz `http://localhost:4200`, API `http://localhost:8080` adresinden çalışır.
-
-## Dersi sunarken
-
-1. **Canlı Sahne** sayfasını bir sekmede açık bırakın.
-2. Başka bir sekmede CERN demo profiliyle giriş yapıp Nobel Fizik Ödülü için yeni bir aday gösterin. Canlı sahnede adaylık olayını ve ER vurgusunu izleyin.
-3. Prof. Leyla Aksoy, Prof. Murat Erdem ve Dr. Elif Arslan profilleriyle sırayla giriş yapıp aynı adaya bir ölçüt seçerek oy verin. Her oy ER diyagramını tetikler. Üçüncü oyla birlikte nihai karar oluşur.
-4. Aynı adayla giriş yapıp adaylığı ve değerlendirme sonucunu kontrol edin. Akışı örnek verilerle göstermek için **Dinamik Senaryolar** sekmesinden bir senaryo seçebilirsiniz.
+Bu kurulumda arayüz `http://localhost:4200`, API ise `http://localhost:8080` adresinde çalışır.
 
 ## Testler
 
 | Klasör | Komut | Kapsam |
 | --- | --- | --- |
-| `backend/` | `mvn verify` | Birim ve entegrasyon testleri. Testcontainers geçici bir PostgreSQL örneği başlatır. Docker açık olmalıdır. |
-| `frontend/` | `npm test` | Angular ve Vitest testleri. |
-| `frontend/` | `npm run build` | Üretim derlemesi `frontend/dist/` altında oluşturulur. |
+| `backend/` | `mvn verify` | Birim ve entegrasyon testleri (Testcontainers geçici bir PostgreSQL örneği başlatır; Docker açık olmalıdır) |
+| `frontend/` | `npm test` | Angular ve Vitest testleri |
+| `frontend/` | `npm run build` | Üretim derlemesi (`frontend/dist/` altında oluşturulur) |
 
-## Depo yapısı
+## Depo Yapısı
 
 | Konum | İçerik |
 | --- | --- |
-| [`backend/`](backend) | REST API, güvenlik, iş kuralları, Flyway geçişleri ve PostgreSQL testleri |
-| [`frontend/`](frontend) | Rol portalları, SVG ER diyagramı, canlı sahne ve dinamik senaryolar |
-| [`docs/`](docs) | [Tasarım yol haritası](docs/YolHaritasi.md), [canlı olay akışı](docs/Faz-3A-Teslim-Notu.md) ve [karakter sahnesi](docs/Faz-3B-Teslim-Notu.md) teslim notları |
+| [`backend/`](https://www.google.com/search?q=backend) | REST API, güvenlik, iş kuralları, Flyway geçişleri ve PostgreSQL testleri |
+| [`frontend/`](https://www.google.com/search?q=frontend) | Rol portalları, SVG ER diyagramı, canlı sahne ve dinamik senaryolar |
+
+```
+
+```
